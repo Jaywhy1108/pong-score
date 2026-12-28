@@ -113,9 +113,10 @@ button{cursor:pointer}
   <h2></h2>
   <ol aria-label="Set scores"></ol>
   <p id="wins"></p>
-  <div><button type="button" class="big" id="next"></button><button type="button" class="big dark" id="undo2">Undo</button>
+  <div><button type="button" class="big" id="next"></button><button type="button" class="big dark" id="newm">New match</button><button type="button" class="big dark" id="undo2">Undo</button>
     <button type="button" class="link" id="stay">Keep these sides</button>
-    <button type="button" class="link" id="hist2">Match details</button></div>
+    <button type="button" class="link" id="hist2">Match details</button>
+    <button type="button" class="link" id="rival2">Rivalry</button></div>
 </section>
 <p id="say" class="sr" aria-live="polite"></p>
 
@@ -210,6 +211,7 @@ legend{float:left;flex:0 0 66px;padding:0;font-size:26px}
       <button type="button" class="link" id="test">Test voice</button>
       <button type="button" class="link" id="switch">Switch server</button>
       <button type="button" class="link" id="players1">Players</button>
+      <button type="button" class="link" id="rival1">Rivalry</button>
       <button type="button" class="link" id="hist1">History</button>
     </div>
   </div>
@@ -303,6 +305,25 @@ legend{float:left;flex:0 0 66px;padding:0;font-size:26px}
 .option span{margin-inline-start:auto;text-align:end}
 .option .ball{width:18px;height:18px}
 .list .options li{padding-bottom:8px}
+/* Rivalry */
+.list>.panel:first-child{margin-top:0}
+.form{display:flex;gap:4px;margin:10px 0 4px}
+.form button{flex:1 1 0;max-width:64px;padding:0;display:grid;grid-template-rows:24px 24px auto;gap:2px;justify-items:stretch;font-size:23px;text-align:center;font-variant-numeric:tabular-nums}
+.form i{grid-row:1;border-radius:5px;background:var(--red)}
+.form i.k{grid-row:2;background:var(--black)}
+.form span{grid-row:3;white-space:nowrap}
+.list .records li{padding:0;border-top:2px solid #e3c48f}
+.records button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 14px;width:100%;padding:8px 0;text-align:start}
+.records b{font-size:32px;font-weight:800;text-align:end;font-variant-numeric:tabular-nums}
+.records small{grid-column:1/-1;font-size:24px}
+#rival .tiles{margin-top:10px}
+#h2h button{padding:0;text-align:start;text-decoration:underline;text-underline-offset:4px;min-height:40px}
+@media (max-width:480px){.form button{font-size:19px;font-variant-numeric:normal}}
+/* Backup */
+#backup .panel p{font-size:26px;padding:6px 0 10px}
+#backup .panel p:empty{display:none}
+#backup .acts2,#hist .acts2{flex-wrap:wrap;gap:4px 20px;align-items:center}
+#rules #rival1{flex:none}
 /* Match details: the line goes up for red and down for black. */
 .sum{padding-bottom:4px}
 #detail .list>p{padding-bottom:12px;font-size:25px;text-wrap:pretty}
@@ -337,9 +358,36 @@ legend{float:left;flex:0 0 66px;padding:0;font-size:26px}
     <h2>Match history</h2>
     <button type="button" class="big dark" id="histback">Back</button>
     <ul id="h2h" aria-label="Matches won between two players"></ul>
-    <button type="button" class="link" id="clear">Delete all matches</button>
+    <div class="acts2"><button type="button" class="link" id="backup1">Backup and share</button><button type="button" class="link" id="clear">Delete all matches</button></div>
   </aside>
-  <div class="list"><p>No matches yet. A match is saved here when somebody wins it.</p><ul></ul></div>
+  <div class="list"><p>No matches yet. A match is saved here when somebody wins it. To bring matches from a file, tap Backup and share.</p><ul></ul></div>
+</section>
+<section id="rival" class="page" hidden>
+  <aside class="wood">
+    <h2>Rivalry</h2>
+    <button type="button" class="big dark" id="rivalback">Back</button>
+    <div class="sum"></div>
+  </aside>
+  <div class="list"></div>
+</section>
+<section id="backup" class="page" hidden>
+  <aside class="wood">
+    <h2>Backup and share</h2>
+    <button type="button" class="big dark" id="backupback">Back</button>
+    <p id="backupinfo"></p>
+  </aside>
+  <div class="list">
+    <div class="panel"><h3>Save a backup</h3>
+      <p>Puts all finished matches and player names in one file. Keep it in Files, or send it to your friend.</p>
+      <button type="button" class="big" id="savefile">Save backup</button>
+      <p role="status" id="savednote"></p></div>
+    <div class="panel"><h3>Open a backup</h3>
+      <p>Adds the matches from a file to this phone. Nothing on this phone is deleted, and the same match is never added twice.</p>
+      <button type="button" class="big dark" id="openfile">Choose a file</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p role="status" id="opennote"></p>
+      <div class="acts2" id="confirm" hidden><button type="button" class="big" id="addfile"></button><button type="button" class="link" id="nofile">Cancel</button></div></div>
+  </div>
 </section>
 <section id="players" class="page" hidden>
   <aside class="wood">
@@ -391,7 +439,8 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
 }
 
-// Finished matches, newest first: { id, end, names, sets, log, runs, target, bestOf, play }
+// Finished matches, newest first: { id, end, names, sets, log, runs, firsts, target, bestOf, play }
+// firsts: who served first in each set (0 red, 1 black).
 // runs has one text per set, a 0 or 1 for each point: '0010' = red, red, black, red.
 const HKEY = 'pong-score-history-1';
 let history = null;
@@ -399,12 +448,12 @@ try { history = JSON.parse(localStorage.getItem(HKEY)); } catch {}
 const firstRun = !Array.isArray(history);
 if (firstRun) history = [];
 function saveHistory() {
-  try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
+  try { localStorage.setItem(HKEY, JSON.stringify(history)); return true; } catch { return false; }
 }
 const forget = id => { history = history.filter(x => x.id !== id); saveHistory(); };
 function record(m, end = Date.now()) {
-  const { id, names, sets, log, runs, target, bestOf, play } = m;
-  history = [{ id, end, names, sets, log, runs, target, bestOf, play }, ...history.filter(x => x.id !== id)].slice(0, 1000);
+  const { id, names, sets, log, runs, firsts, target, bestOf, play } = m;
+  history = [{ id, end, names, sets, log, runs, firsts, target, bestOf, play }, ...history.filter(x => x.id !== id)];
   saveHistory();
 }
 
@@ -428,7 +477,7 @@ if (!Array.isArray(players)) { // the first time: take the names already used
 
 /* ---------- Rules ---------- */
 const newMatch = s => ({ id: Date.now(), names: s.names.map((n, i) => n.trim() || `Player ${i + 1}`),
-  target: s.target, bestOf: s.bestOf, first: s.first, pts: [0, 0], sets: [0, 0], log: [], run: '', runs: [], swapped: false, won: null, ask: false, play: 0, last: Date.now() });
+  target: s.target, bestOf: s.bestOf, first: s.first, pts: [0, 0], sets: [0, 0], log: [], run: '', runs: [], firsts: [], swapped: false, won: null, ask: false, play: 0, last: Date.now() });
 const need = m => (m.bestOf + 1) / 2;
 const isOver = m => Math.max(...m.sets) >= need(m);
 const isDeuce = m => Math.min(...m.pts) >= m.target - 1;
@@ -455,10 +504,17 @@ function addPoint(m, p) {
   }
   const sets = [...m.sets];
   sets[p]++;
-  return { ...m, pts, sets, log: [...m.log, pts], runs: [...(m.runs || m.log.map(() => null)), m.run], won: p };
+  return { ...m, pts, sets, log: [...m.log, pts], runs: [...(m.runs || m.log.map(() => null)), m.run], firsts: [...(m.firsts || m.log.map(() => null)), m.first], won: p };
 }
 // The next set: players change ends, and the other player serves first.
 const nextSet = m => ({ ...m, pts: [0, 0], run: '', first: 1 - m.first, swapped: !m.swapped, won: null });
+
+// Rematch: the same names, rules and sides. The player who did not serve first in this match serves first.
+function rematch(m) {
+  const opener = (m.first + m.log.length - 1) % 2, first = 1 - opener;
+  data.setup = { ...data.setup, names: m.names.map(n => isDefault(n) ? '' : n), first, target: m.target, bestOf: m.bestOf };
+  return { ...newMatch(data.setup), swapped: m.swapped };
+}
 
 /* ---------- Voice ---------- */
 // The server's score comes first, as an umpire says it.
@@ -533,15 +589,16 @@ function tap(p) {
 
 /* ---------- Screens ---------- */
 let inSetup = !data.match;
-let page = null; // 'hist', 'players' or 'detail', on top of the setup or the scoreboard
+let page = null; // 'hist', 'players', 'profile', 'rival', 'backup' or 'detail', on top of the setup or the scoreboard
 // Matches won between two players: { names: [a, b], won: [x, y] }. Capital letters do not matter.
+const pairKey = names => JSON.stringify(names.map(n => n.toLowerCase()).sort());
 function pairs() {
   const all = new Map();
   for (const x of history) {
     if (x.names.some(isDefault)) continue;
     const low = x.names.map(n => n.toLowerCase());
     if (low[0] === low[1]) continue;
-    const key = JSON.stringify([...low].sort());
+    const key = pairKey(low);
     if (!all.has(key)) all.set(key, { key, low, names: x.names, won: [0, 0] });
     const pair = all.get(key);
     pair.won[pair.low.indexOf(low[x.sets[0] > x.sets[1] ? 0 : 1])]++;
@@ -569,7 +626,12 @@ function askTwice(btn, text, action) {
 }
 const dateText = x => new Date(x.end).toLocaleString('en-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 function showHistory() {
-  $('#h2h').replaceChildren(...pairs().map(p => make('li', '', pairText(p))));
+  $('#h2h').replaceChildren(...pairs().map(p => {
+    const btn = make('button', '', pairText(p));
+    btn.type = 'button';
+    btn.onclick = () => openRivalry(p.key, 'hist');
+    return make('li', '', btn);
+  }));
   $('#hist .list p').hidden = history.length > 0;
   $('#clear').hidden = !history.length;
   $('#hist .list ul').replaceChildren(...history.map(x => {
@@ -703,10 +765,6 @@ function showProfile() {
     note(`${who} is deleted from the list. Old matches stay in the history.`);
   });
   if (!some) return $('#stats').replaceChildren(make('p', '', `No matches yet. When ${who} finishes a match, the numbers show here.`));
-  const tile = (value, label) => {
-    const text = String(value);
-    return make('div', '', make('b', text.length > 9 ? 'long longer' : text.length > 6 ? 'long' : '', text), label);
-  };
   const row = (tag, ...cells) => make('tr', '', ...cells.map((c, i) => {
     const el = make(i && tag === 'td' ? 'td' : 'th', '', c);
     if (el.tagName === 'TH') el.scope = tag === 'th' ? 'col' : 'row';
@@ -720,6 +778,166 @@ function showProfile() {
       make('div', '', 'Best winning streak', make('b', '', String(t.best)))),
     make('div', 'panel', make('h3', '', 'Against each player'),
       make('table', '', make('thead', '', row('th', 'Player', 'Sets', 'Matches')), make('tbody', '', ...t.rivals.map(v => row('td', v.name, v.sets.join('–'), v.won.join('–')))))));
+}
+
+/* Rivalry: everything between two players. The one who was red in the last match is shown first. */
+let rivalKey = null, rivalFrom = null;
+function openRivalry(key, from) { rivalKey = key; rivalFrom = from; open('rival'); }
+// The pair in the setup, or else the two who played the most.
+function mainPair() {
+  const all = pairs(), total = p => p.won[0] + p.won[1];
+  return all.find(p => p.key === pairKey(data.setup.names)) || all.sort((a, b) => total(b) - total(a))[0];
+}
+function rivalryOf(pair) {
+  const list = history.filter(x => !x.names.some(isDefault) && pairKey(x.names) === pair.key).map(x => {
+    const flip = !same(x.names[0], pair.names[0]), turn = v => flip ? [v[1], v[0]] : [v[0], v[1]];
+    const sets = turn(x.sets), log = x.log.map(turn);
+    return { x, flip, sets, log, win: sets[0] > sets[1] ? 0 : 1, points: [0, 1].map(p => log.reduce((t, s) => t + s[p], 0)) };
+  });
+  const sum = k => [0, 1].map(p => list.reduce((t, m) => t + m[k][p], 0));
+  const best = { win: null, set: null, long: null, back: null };
+  const take = (k, score, item) => { if (!best[k] || score > best[k].score) best[k] = { score, ...item }; };
+  for (const m of list) {
+    const w = m.win;
+    take('win', m.points[w] - m.points[1 - w], { m });
+    if (m.x.play) take('long', m.x.play, { m });
+    m.log.forEach((s, i) => {
+      const p = s[0] > s[1] ? 0 : 1, gap = Math.abs(s[0] - s[1]), run = m.x.runs?.[i];
+      // A small gap counts first, then how far the set went past its target.
+      take('set', -gap * 1000 + Math.max(...s) - m.x.target, { m, i, p });
+      if (!run || run.length !== s[0] + s[1]) return;
+      const now = [0, 0];
+      for (const c of run) {
+        now[m.flip ? 1 - c : +c]++;
+        const behind = now[1 - p] - now[p];
+        if (behind >= 2) take('back', behind, { m, i, p, at: [now[p], now[1 - p]] });
+      }
+    });
+  }
+  return { list, sets: sum('sets'), points: sum('points'), best };
+}
+const dayText = x => new Date(x.end).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+function tile(value, label) {
+  const text = String(value);
+  return make('div', '', make('b', text.length > 9 ? 'long longer' : text.length > 6 ? 'long' : '', text), label);
+}
+function showRivalry() {
+  const pair = pairs().find(p => p.key === rivalKey);
+  if (!pair) { page = rivalFrom; return show(); }
+  const { names, won } = pair, t = rivalryOf(pair), n = t.list.length;
+  const side = p => make('span', p ? 'black' : 'red', make('em', '', names[p]), ...(won[p] > won[1 - p] ? [make('i', 'ball')] : []), make('b', '', String(won[p])));
+  $('#rival .sum').replaceChildren(make('div', 'strip', side(0), side(1)), make('div', 'meta', make('span', '', n === 1 ? '1 match' : `${n} matches`)));
+  const last = t.list.slice(0, 10), wins = p => last.filter(m => m.win === p).length;
+  let streak = 1;
+  while (streak < n && t.list[streak].win === t.list[0].win) streak++;
+  const form = make('div', 'form', ...[...last].reverse().map(m => { // oldest on the left
+    const text = m.sets.join('–'), btn = make('button', '', make('i', m.win ? 'k' : ''), make('span', '', text));
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `${dayText(m.x)}: ${names[m.win]} won, ${text} in sets. Details`);
+    btn.onclick = () => openDetail(m.x.id, 'rival');
+    return btn;
+  }));
+  const item = (label, value, info, m) => {
+    const btn = make('button', '', make('span', '', label), make('b', '', value), make('small', '', info));
+    btn.type = 'button';
+    btn.onclick = () => openDetail(m.x.id, 'rival');
+    return make('li', '', btn);
+  };
+  const { win, set, long, back } = t.best, both = (s, p) => `${s[p]}–${s[1 - p]}`;
+  const records = [
+    item('Biggest win', `${names[win.m.win]} ${both(win.m.sets, win.m.win)}`, `${both(win.m.points, win.m.win)} in points, ${dayText(win.m.x)}`, win.m),
+    item('Closest set', `${names[set.p]} ${both(set.m.log[set.i], set.p)}`, `Set ${set.i + 1}, ${dayText(set.m.x)}`, set.m)];
+  if (long) records.push(item('Longest match', minutes(long.m.x), `${names[long.m.win]} won ${both(long.m.sets, long.m.win)}, ${dayText(long.m.x)}`, long.m));
+  if (back) records.push(item('Best comeback', `${names[back.p]} ${both(back.m.log[back.i], back.p)}`, `Was behind ${back.at.join('–')}. Set ${back.i + 1}, ${dayText(back.m.x)}`, back.m));
+  $('#rival .list').replaceChildren(
+    make('div', 'panel', make('h3', '', n > 10 ? 'Last 10 matches' : 'All matches so far'),
+      make('p', '', `${names[0]} won ${wins(0)}, ${names[1]} won ${wins(1)}.${streak > 1 ? ` ${names[t.list[0].win]} won the last ${streak}.` : ''}`),
+      form, make('p', '', n > 1 ? 'The newest match is on the right. Tap one to see it.' : 'Tap the match to see it.')),
+    make('div', 'tiles', tile(t.sets.join('–'), 'Sets'), tile(t.points.join('–'), 'Points')),
+    make('div', 'panel', make('h3', '', 'Records'), make('ul', 'records', ...records)));
+}
+
+/* Backup: one file with the finished matches and the player names. */
+let incoming = null; // the new matches and names in the file that was opened
+function showBackup() {
+  const n = history.length;
+  $('#backupinfo').textContent = `${n === 1 ? '1 match' : `${n} matches`} on this phone. ${data.backup ? `Last backup: ${dayText({ end: data.backup })}.` : 'No backup yet.'}`;
+  $('#savefile').disabled = !n && !players.length;
+  $('#confirm').hidden = !incoming;
+}
+function openBackup() {
+  incoming = null;
+  $('#savednote').textContent = $('#opennote').textContent = '';
+  open('backup');
+}
+async function saveBackup() {
+  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join('-');
+  const file = new File([JSON.stringify({ app: 'pong-score', v: 1, saved: Date.now(), players, history })], `pong-score-${day}.json`, { type: 'application/json' });
+  const tell = t => { $('#savednote').textContent = t; };
+  let shared = false;
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); shared = true; } catch (e) {
+      if (e.name === 'AbortError') return tell('The backup was not saved.');
+    }
+  }
+  if (!shared) { // no share sheet here: download the file
+    const a = make('a'), url = URL.createObjectURL(file);
+    a.href = url; a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  data.backup = Date.now();
+  save(); showBackup();
+  tell(`The file is ${file.name}.`);
+}
+// A file can come from anywhere, so every match is checked and only the known parts are kept.
+function cleanMatch(x) {
+  const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+  if (!x || !int(x.id, 9e15) || !int(x.end, 8e15) || ![11, 21].includes(x.target) || ![3, 5, 7].includes(x.bestOf)) return null;
+  if (!Array.isArray(x.names) || x.names.length !== 2 || !x.names.every(n => typeof n === 'string' && n.trim())) return null;
+  if (!Array.isArray(x.log) || !x.log.length || x.log.length > x.bestOf) return null;
+  if (!x.log.every(s => Array.isArray(s) && s.length === 2 && s.every(v => int(v, 999)) && Math.max(...s) >= x.target && Math.abs(s[0] - s[1]) >= 2)) return null;
+  const log = x.log.map(s => [...s]), sets = [0, 1].map(p => log.filter(s => s[p] > s[1 - p]).length);
+  if (Math.max(...sets) !== need(x)) return null;
+  const count = (t, c) => t.split(c).length - 1;
+  return { id: x.id, end: x.end, names: x.names.map(n => n.trim().slice(0, 14)), sets, log,
+    runs: log.map((s, i) => { const t = x.runs?.[i]; return typeof t === 'string' && /^[01]+$/.test(t) && count(t, '0') === s[0] && count(t, '1') === s[1] ? t : null; }),
+    firsts: log.map((_, i) => [0, 1].includes(x.firsts?.[i]) ? x.firsts[i] : null),
+    target: x.target, bestOf: x.bestOf, play: Number.isFinite(x.play) && x.play > 0 ? x.play : 0 };
+}
+async function readBackup(file) {
+  const tell = t => { $('#opennote').textContent = t; };
+  incoming = null; showBackup();
+  let box = null;
+  try { if (file.size < 2e7) box = JSON.parse(await file.text()); } catch {}
+  if (box?.app !== 'pong-score' || !Array.isArray(box.history)) return tell('This is not a Pong Score backup. Choose a file with a name like pong-score-2026-12-28.json.');
+  const ids = new Set(history.map(x => x.id)), good = box.history.map(cleanMatch).filter(Boolean), bad = box.history.length - good.length;
+  const fresh = good.filter(x => !ids.has(x.id) && ids.add(x.id));
+  const names = [...(Array.isArray(box.players) ? box.players : []), ...fresh.flatMap(x => x.names)].filter(n => typeof n === 'string').map(n => n.trim().slice(0, 14));
+  const people = names.filter((n, i) => !isDefault(n) && !findPlayer(n) && names.findIndex(m => same(m, n)) === i);
+  const many = (n, one, more) => n === 1 ? `1 ${one}` : `${n} ${more}`;
+  const text = `This file has ${many(good.length, 'match', 'matches')}.${bad ? ` ${many(bad, 'match', 'matches')} could not be read.` : ''}`;
+  if (!fresh.length && !people.length) return tell(`${text} Everything in it is already on this phone.`);
+  incoming = { fresh, people };
+  const parts = [...(fresh.length ? [many(fresh.length, 'match', 'matches')] : []), ...(people.length ? [many(people.length, 'player', 'players')] : [])].join(' and ');
+  tell(`${text} New for this phone: ${parts}.`);
+  $('#addfile').textContent = `Add ${parts}`;
+  showBackup();
+}
+function addBackup() {
+  const { fresh, people } = incoming, before = history, empty = !history.length;
+  history = [...history, ...fresh].sort((a, b) => b.end - a.end);
+  if (!saveHistory()) {
+    history = before; saveHistory();
+    $('#opennote').textContent = 'There is not enough space on this phone. Nothing was added.';
+  } else {
+    players.push(...people); savePlayers();
+    // A new phone: start with the names of the last match.
+    if (empty && fresh.length && !data.match && data.setup.names.every(n => !n)) data.setup = { ...data.setup, names: history[0].names.map(n => isDefault(n) ? '' : n) };
+    save();
+    $('#opennote').textContent = 'Added. You can see the matches in History.';
+  }
+  incoming = null; showBackup();
 }
 
 /* Match details */
@@ -803,12 +1021,12 @@ function showDetail() {
 }
 function show() {
   const m = data.match;
-  for (const id of ['hist', 'players', 'profile', 'detail']) $('#' + id).hidden = page !== id;
+  for (const id of ['hist', 'players', 'profile', 'rival', 'backup', 'detail']) $('#' + id).hidden = page !== id;
   setup.hidden = !!page || !inSetup;
   game.hidden = !!page || inSetup || !m;
   const stop = m && (m.won !== null || m.ask);
   done.hidden = !!page || inSetup || !stop;
-  if (page) return { hist: showHistory, players: showPlayers, profile: showProfile, detail: showDetail }[page]();
+  if (page) return { hist: showHistory, players: showPlayers, profile: showProfile, rival: showRivalry, backup: showBackup, detail: showDetail }[page]();
   if (inSetup) return showSetup();
   game.inert = !!stop;
   game.classList.toggle('swap', m.swapped);
@@ -829,7 +1047,7 @@ function show() {
   $('#undo').disabled = !data.past.length;
   $('#say').textContent = `${m.names[0]} ${m.pts[0]}, ${m.names[1]} ${m.pts[1]}. ${m.names[s.p]} to serve.`;
   if (stop) {
-    const over = isOver(m), pair = over && pairs().find(p => p.key === JSON.stringify(m.names.map(n => n.toLowerCase()).sort()));
+    const over = isOver(m), pair = over && pairs().find(p => p.key === pairKey(m.names));
     $('h2', done).textContent = m.ask ? 'Change ends' : `${m.names[m.won]} wins the ${over ? 'match' : 'set'}`;
     $('#wins').textContent = m.ask ? 'Last set, halfway' : pair ? `Matches won: ${pairText(pair)}` : '';
     $('#wins').hidden = !$('#wins').textContent;
@@ -840,7 +1058,9 @@ function show() {
       li.textContent = `${x[0]}–${x[1]}`; // red player first
       return li;
     }));
-    $('#next').textContent = over ? 'New match' : 'Change ends and play';
+    $('#next').textContent = over ? 'Rematch' : 'Change ends and play';
+    $('#newm').hidden = !over;
+    $('#rival2').hidden = !pair;
   }
 }
 function showSetup() {
@@ -854,12 +1074,13 @@ function showSetup() {
   for (const k of ['first', 'target', 'bestOf', 'voice']) $(`[name=${k}][value="${s[k]}"]`).checked = true;
   $('#back').hidden = !data.match || data.match.won !== null;
   $('#switch').hidden = $('#back').hidden || !!data.match.ask;
+  $('#rival1').hidden = !pairs().length;
   $('#start').textContent = $('#back').hidden ? 'Start match' : 'Start a new match';
   showVoice();
 }
 function showVoice() {
   const { voice } = data.setup;
-  $('#test').hidden = voice === 'off';
+  $('#test').hidden = voice === 'off' || !$('#back').hidden; // during a match, tap the language again to hear it
   // An empty list means that the phone has not told us yet, so say nothing.
   $('#novoice').hidden = voice === 'off' || !!tts && (!tts.getVoices().length || !!voiceFor(voice));
 }
@@ -887,9 +1108,10 @@ $('#menu').addEventListener('click', openSetup);
 $('#next').addEventListener('click', () => {
   const m = data.match;
   if (m.ask) change({ ...m, ask: false, swapped: !m.swapped });
-  else if (isOver(m)) openSetup();
+  else if (isOver(m)) { change(rematch(m)); stayAwake(); }
   else change(nextSet(m));
 });
+$('#newm').addEventListener('click', openSetup);
 $('#stay').addEventListener('click', () => change({ ...data.match, ask: false }));
 $('#hist1').addEventListener('click', openHistory);
 $('#hist2').addEventListener('click', () => history.some(x => x.id === data.match.id) ? openDetail(data.match.id, null) : openHistory());
@@ -935,6 +1157,20 @@ $('#addform').addEventListener('submit', e => {
 });
 askTwice($('#clear'), 'Delete all matches', () => { history = []; saveHistory(); showHistory(); });
 $('#test').addEventListener('click', testVoice);
+document.querySelectorAll('[name=voice]').forEach(el => el.addEventListener('click', () => { if (el.value === data.setup.voice) testVoice(); }));
+$('#rival1').addEventListener('click', () => openRivalry(mainPair().key, null));
+$('#rival2').addEventListener('click', () => openRivalry(pairKey(data.match.names), null));
+$('#rivalback').addEventListener('click', () => { page = rivalFrom; show(); });
+$('#backup1').addEventListener('click', openBackup);
+$('#backupback').addEventListener('click', openHistory);
+$('#savefile').addEventListener('click', saveBackup);
+$('#openfile').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', e => {
+  const [file] = e.target.files;
+  if (file) readBackup(file).finally(() => { e.target.value = ''; }); // so the same file can be chosen again
+});
+$('#addfile').addEventListener('click', addBackup);
+$('#nofile').addEventListener('click', () => { incoming = null; $('#opennote').textContent = ''; showBackup(); });
 setup.addEventListener('input', e => {
   const f = new FormData(setup);
   data.setup = { names: data.setup.names, first: +f.get('first'), target: +f.get('target'), bestOf: +f.get('bestOf'), voice: f.get('voice') };

@@ -1,6 +1,6 @@
 // Saves the app on the phone, so it opens without internet.
 // When there is internet, it also gets the newest files for the next time you open the app.
-const CACHE = 'pong-score-v2';
+const CACHE = 'pong-score-v3';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
