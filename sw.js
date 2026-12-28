@@ -1,10 +1,10 @@
 // Saves the app on the phone, so it opens without internet.
 // When there is internet, it also gets the newest files for the next time you open the app.
-const CACHE = 'pong-score-v1';
+const CACHE = 'pong-score-v2';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   // Only touch this app's own old caches: other sites on the same address keep theirs.

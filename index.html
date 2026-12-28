@@ -33,6 +33,7 @@ button{cursor:pointer}
 .black{background:radial-gradient(circle,var(--black2) 2.2px,transparent 2.8px) 0 0/13px 13px var(--black)}
 .big{min-height:60px;padding:8px 30px;border-radius:30px;font-size:28px;background:var(--red);color:#fff}
 .big.dark{background:var(--black)}
+.link{min-height:44px;padding:0 4px;font-size:26px;text-decoration:underline;text-underline-offset:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -65,11 +66,12 @@ button{cursor:pointer}
 .tools button{width:min(54px,max(44px,14cqh));height:min(54px,max(44px,14cqh));padding:0;border-radius:50%;background:var(--brown);color:#fff;display:grid;place-items:center}
 .tools button:disabled{opacity:.4;cursor:default}
 .tools svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#done{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(24px,4vh);text-align:center;
+#done{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(20px,3vh);text-align:center;
   padding:calc(var(--t) + 16px) calc(var(--r) + 20px) calc(var(--b) + 16px) calc(var(--l) + 20px)}
-#done h2{text-wrap:balance;font-size:clamp(52px,11vw,80px);line-height:1;font-weight:800;overflow-wrap:anywhere}
+#done h2{text-wrap:balance;font-size:clamp(46px,min(11vw,18vh),80px);line-height:1;font-weight:800;overflow-wrap:anywhere}
 #done ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;font-size:36px;font-variant-numeric:tabular-nums}
-#done div{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+#done div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px}
+#done p{font-size:30px;text-wrap:balance;word-break:keep-all}
 @media (orientation:portrait){
   #game{flex-direction:column}
   #game.swap{flex-direction:column-reverse}
@@ -110,7 +112,10 @@ button{cursor:pointer}
 <section id="done" class="wood" hidden>
   <h2></h2>
   <ol aria-label="Set scores"></ol>
-  <div><button type="button" class="big" id="next"></button><button type="button" class="big dark" id="undo2">Undo</button></div>
+  <p id="wins"></p>
+  <div><button type="button" class="big" id="next"></button><button type="button" class="big dark" id="undo2">Undo</button>
+    <button type="button" class="link" id="stay">Keep these sides</button>
+    <button type="button" class="link" id="hist2">Match details</button></div>
 </section>
 <p id="say" class="sr" aria-live="polite"></p>
 
@@ -120,67 +125,251 @@ button{cursor:pointer}
 .who{flex:1 1 0;order:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:18px 24px max(18px,var(--b)) var(--side)}
 .who.black{order:2;padding-inline:24px var(--side)}
 .who label{font-size:26px}
-.who input[type=text]{display:block;width:100%;height:60px;margin-top:4px;font-size:44px;font-weight:800;border-bottom:4px solid #fff;outline-offset:4px;-webkit-user-select:text;user-select:text}
-.who input::placeholder{color:#fff;opacity:.72}
+.who p{font-size:26px}
+.choose{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:60px;margin-top:4px;padding:0;font-size:44px;font-weight:800;text-align:start;border-bottom:4px solid #fff;outline-offset:4px}
+.choose span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.choose.empty span{opacity:.72}
+.choose svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .first{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
 .first i{width:34px;height:34px;border-radius:50%;border:4px solid #fff}
 .first input:checked+i{background:#fff}
 .pick input,.first input{position:absolute;opacity:0;width:1px;height:1px}
 .first input:focus-visible+i,.pick input:focus-visible+span{outline:4px solid currentColor;outline-offset:3px}
-#rules{order:1;flex:0 0 min(320px,40vw);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:12px;padding:14px 24px max(14px,var(--b))}
-fieldset{border:0;padding:0}
-legend{padding:0 0 4px;font-size:26px}
-.pick{display:flex;gap:8px}
+#rules{order:1;flex:0 0 min(380px,44vw);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:8px;padding:12px 20px max(12px,var(--b))}
+fieldset{border:0;padding:0;display:flex;align-items:center}
+legend{float:left;flex:0 0 66px;padding:0;font-size:26px}
+.pick{flex:1;display:flex;gap:6px}
 .pick label{flex:1;position:relative;cursor:pointer}
-.pick span{display:grid;place-items:center;height:48px;border:3px solid var(--brown);border-radius:24px;font-size:28px}
+.pick span{display:grid;place-items:center;height:46px;white-space:nowrap;border:3px solid var(--brown);border-radius:24px;font-size:28px}
 .pick input:checked+span{background:var(--brown);color:#fff}
-#rules .big{width:100%;margin-top:4px}
-#back{min-height:44px;font-size:26px;text-decoration:underline;text-underline-offset:4px}
-@media (orientation:landscape){.who input[type=text]{font-size:38px}}
+#rules .big{width:100%;min-height:54px;padding-block:4px}
+#rules .links{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:0 8px}
+#rules .link{font-size:23px;padding:0 2px}
+[value=zh]+span{font-size:21px!important}
+#novoice{font-size:22px;text-align:center}
+@media (orientation:landscape){.choose{font-size:38px}}
 @media (orientation:portrait){
   #setup{flex-direction:column}
   .who,.who.black{order:0;padding:12px 28px;gap:10px}
   .who.red{padding-top:calc(var(--t) + 12px)}
-  #rules{flex:0 0 auto;max-height:60%;padding:18px 28px calc(var(--b) + 18px)}
+  #rules{flex:0 0 auto;max-height:60%;padding:16px 28px calc(var(--b) + 12px)}
 }
 @media (orientation:portrait) and (max-height:720px){ /* small phones, or Safari with its bars showing */
   .who,.who.black{padding-block:8px;gap:2px}
   .who.red{padding-top:calc(var(--t) + 8px)}
-  .who label{font-size:22px}
-  .who input[type=text]{height:44px;margin:0;font-size:36px}
+  .who label,.who p{font-size:22px}
+  .choose{height:44px;margin:0;font-size:36px}
   .first{min-height:44px}
-  #rules{gap:8px;padding-block:12px calc(var(--b) + 10px)}
+  #rules{gap:6px;padding-block:10px calc(var(--b) + 4px)}
 }
-@media (orientation:landscape) and (max-height:350px){
-  #rules{gap:5px;padding-block:6px}
-  #rules .big{min-height:50px}
+@media (orientation:landscape) and (max-width:720px){
+  #rules{flex-basis:48vw;padding-inline:14px}
+  .pick{gap:4px}
+  .pick span{font-size:24px}
+  [value=zh]+span{font-size:19px!important}
+  legend{flex-basis:60px;font-size:24px}
+  .first{font-size:23px}
+  .who{padding-right:14px}
+}
+@media (orientation:landscape) and (max-width:780px){#rules .link{font-size:21px;padding:0 2px}}
+@media (orientation:landscape) and (max-height:380px){
+  #rules{gap:4px;padding-block:4px}
+  #rules .big{min-height:46px}
   .pick span{height:44px}
-  legend{padding:0;line-height:1.1}
 }
 </style>
 <form id="setup" hidden autocomplete="off">
   <div class="who red">
-    <label>Red player<input type="text" id="n0" maxlength="14" placeholder="Player 1" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    <div><p>Red player</p><button type="button" class="choose" id="n0"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
     <label class="first"><input type="radio" name="first" value="0"><i></i>Serves first</label>
   </div>
   <div class="who black">
-    <label>Black player<input type="text" id="n1" maxlength="14" placeholder="Player 2" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    <div><p>Black player</p><button type="button" class="choose" id="n1"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
     <label class="first"><input type="radio" name="first" value="1"><i></i>Serves first</label>
   </div>
   <div id="rules" class="wood">
-    <fieldset><legend>Points in a set</legend><div class="pick">
+    <fieldset><legend>Points</legend><div class="pick">
       <label><input type="radio" name="target" value="11"><span>11</span></label>
       <label><input type="radio" name="target" value="21"><span>21</span></label>
     </div></fieldset>
-    <fieldset><legend>Best of how many sets</legend><div class="pick">
-      <label><input type="radio" name="bestOf" value="3"><span>3</span></label>
-      <label><input type="radio" name="bestOf" value="5"><span>5</span></label>
-      <label><input type="radio" name="bestOf" value="7"><span>7</span></label>
+    <fieldset><legend>Best of</legend><div class="pick">
+      <label><input type="radio" name="bestOf" value="3"><span>3 sets</span></label>
+      <label><input type="radio" name="bestOf" value="5"><span>5 sets</span></label>
+      <label><input type="radio" name="bestOf" value="7"><span>7 sets</span></label>
     </div></fieldset>
+    <fieldset><legend>Voice</legend><div class="pick">
+      <label><input type="radio" name="voice" value="off"><span>Off</span></label>
+      <label><input type="radio" name="voice" value="en" aria-label="English"><span>EN</span></label>
+      <label><input type="radio" name="voice" value="zh" aria-label="Chinese"><span>中文</span></label>
+      <label><input type="radio" name="voice" value="ms" aria-label="Malay"><span>BM</span></label>
+    </div></fieldset>
+    <p id="novoice" role="status" hidden>This phone has no voice for this language.</p>
     <button type="submit" class="big" id="start">Start match</button>
-    <button type="button" id="back">Back to this match</button>
+    <button type="button" class="big dark" id="back">Back to this match</button>
+    <div class="links">
+      <button type="button" class="link" id="test">Test voice</button>
+      <button type="button" class="link" id="switch">Switch server</button>
+      <button type="button" class="link" id="players1">Players</button>
+      <button type="button" class="link" id="hist1">History</button>
+    </div>
   </div>
 </form>
+
+<style>
+/* History: every match is a small scoreboard, red player on the left. The ball marks the winner. */
+.page{position:fixed;inset:0;display:grid;grid-template-columns:min(320px,38%) 1fr;background:#efd9b0;color:var(--brown)}
+.page aside{overflow:auto;display:flex;flex-direction:column;gap:12px;padding:calc(var(--t) + 16px) 20px max(16px,var(--b)) var(--side)}
+.page h2{font-size:40px;line-height:1;font-weight:800}
+.page ul{list-style:none;padding:0}
+#h2h{flex:1;font-size:28px}
+#h2h li{padding:4px 0;word-break:keep-all;overflow-wrap:anywhere}
+.page aside .link{align-self:flex-start;padding-left:0}
+.page .big{padding-inline:20px;min-height:52px}
+.list{overflow:auto;padding:calc(var(--t) + 16px) var(--side) max(16px,var(--b)) 20px}
+.list>p{font-size:28px;max-width:22em}
+.list li{padding-bottom:16px}
+.strip{display:flex;color:#fff;font-size:27px;line-height:52px;border-radius:12px;overflow:hidden}
+.strip span{flex:1 1 0;display:flex;align-items:center;gap:10px;padding:0 14px}
+.strip .black{flex-direction:row-reverse}
+.strip em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip b{font-size:42px;font-weight:800;margin-inline-start:auto}
+.strip .black b{margin-inline:0 auto}
+.strip .ball{width:18px;height:18px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;font-variant-numeric:tabular-nums}
+.meta .acts{margin-inline-start:auto;display:flex;gap:16px}
+.meta .link{font-size:24px}
+.page :focus-visible{outline-color:var(--brown);outline-offset:2px}
+@media (orientation:portrait){
+  .page{grid-template:auto 1fr/1fr}
+  .page aside{max-height:50vh;padding:calc(var(--t) + 14px) 20px 12px}
+  .list{padding:16px 20px calc(var(--b) + 16px)}
+}
+/* Players */
+#players form,#profile form{display:flex;gap:8px}
+#players input,#profile input{flex:1;height:52px;padding:0 14px;font-size:28px;border:3px solid var(--brown);border-radius:12px;background:#f8ebd0;-webkit-user-select:text;user-select:text}
+#players input::placeholder{color:var(--brown);opacity:.7}
+#players .add,#profile .add{min-height:52px;padding:0 18px;border-radius:12px;background:var(--brown);color:#fff;font-size:26px}
+#players [role=status]{min-height:1.2em}
+.man{border-bottom:2px solid #d6ab6e}
+.man button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:6px 0;text-align:start}
+.man b{flex:1;font-size:34px;line-height:1.1;overflow-wrap:anywhere}
+.man span{font-size:26px}
+.man svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* Profile: a bat, red for the matches won and black for the matches lost. */
+#profile h2{overflow-wrap:anywhere}
+.bat{--won:0%;position:relative;flex:none;align-self:center;width:148px;height:148px;margin-bottom:44px;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;
+  background:linear-gradient(to top,var(--red) var(--won),var(--black) var(--won));border:5px solid var(--brown)}
+.bat::before{content:'';position:absolute;left:50%;top:calc(100% - 2px);width:34px;height:42px;margin-left:-17px;border-radius:0 0 8px 8px;background:var(--brown)}
+.bat b{display:block;font-size:58px;line-height:.9;font-weight:800;font-variant-numeric:tabular-nums}
+.acts2{display:flex;gap:20px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles div,.panel{border-radius:12px;background:#f8ebd0;padding:12px 14px}
+.tiles b,.streak b{display:block;font-size:46px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.panel{margin-top:10px}
+.tiles b{white-space:nowrap}
+.tiles b.long{font-size:34px;line-height:46px;font-variant-numeric:normal}
+.tiles b.longer{font-size:27px}
+.streak{display:flex;justify-content:space-between;gap:16px}
+.streak b{font-size:36px}
+.streak div+div{text-align:end}
+.panel h3{font-size:30px;line-height:1.1;font-weight:800}
+.panel table{width:100%;border-collapse:collapse;font-size:26px;font-variant-numeric:tabular-nums}
+.panel th,.panel td{padding:7px 0;text-align:end;font-weight:700;white-space:nowrap}
+.panel th:first-child{width:99%;padding-right:12px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.panel td+td,.panel thead th:last-child{padding-left:22px}
+.panel tbody tr{border-top:2px solid #e3c48f}
+.panel tbody td:last-child{font-size:34px;font-weight:800}
+.panel thead th{font-size:23px}
+@media (orientation:portrait){
+  #profile aside{max-height:none;display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:start}
+  #profile #profileback{grid-column:1}
+  #profile .bat{grid-column:2;grid-row:1/span 3;align-self:start;margin-bottom:40px;width:136px;height:136px}
+  #profile .bat b{font-size:52px}
+  #profile form,#profilenote{grid-column:1/-1}
+  #profilenote:empty{display:none}
+}
+@media (orientation:landscape) and (max-height:400px){
+  .bat{width:118px;height:118px;margin-bottom:36px}
+  .bat b{font-size:46px}
+  #profile aside{gap:8px}
+}
+@media (orientation:landscape) and (max-height:350px){
+  .bat{width:92px;height:92px;margin-bottom:28px;font-size:20px}
+  .bat b{font-size:36px}
+  .bat::before{height:26px}
+}
+.option{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:4px 16px;border-radius:12px;color:#fff;text-align:start}
+.option b{font-size:34px;overflow-wrap:anywhere}
+.option span{margin-inline-start:auto;text-align:end}
+.option .ball{width:18px;height:18px}
+.list .options li{padding-bottom:8px}
+/* Match details: the line goes up for red and down for black. */
+.sum{padding-bottom:4px}
+#detail .list>p{padding-bottom:12px;font-size:25px;text-wrap:pretty}
+@media (orientation:landscape){
+  .sum .strip{flex-direction:column;line-height:44px}
+  .sum .strip .black{flex-direction:row}
+  .sum .strip .black b{margin-inline:auto 0}
+}
+.sets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;align-items:start}
+.list .sets-grid li{padding:12px 14px;border-radius:12px;background:#f8ebd0}
+.card-top,.card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.card-top b{font-size:36px;font-weight:800;line-height:1}
+.key{display:flex;align-items:center;gap:6px;min-width:0}
+.key::before{content:'';flex:none;width:14px;height:14px;border-radius:4px;background:var(--red)}
+.key.two::before{background:var(--black)}
+.key em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plot{position:relative;margin:10px 0 8px;touch-action:pan-y;cursor:ew-resize;outline-offset:4px!important}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.plot .area{stroke:none;opacity:.2}
+.plot .zero{stroke:#a47a45;stroke-width:1.5}
+.plot .r{stroke:var(--red)}.plot .k{stroke:var(--black)}
+.plot .area.r{fill:var(--red)}.plot .area.k{fill:var(--black)}
+.strip2{display:flex;gap:2px;height:26px;margin-top:8px}
+.strip2 i{flex:1;height:12px;border-radius:3px;background:var(--red)}
+.strip2 i.k{align-self:flex-end;background:var(--black)}
+.cursor{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--brown);pointer-events:none}
+.cursor::after{content:'';position:absolute;left:-5px;top:var(--y);width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--brown);box-shadow:0 0 0 2px #f8ebd0}
+</style>
+<section id="hist" class="page" hidden>
+  <aside class="wood">
+    <h2>Match history</h2>
+    <button type="button" class="big dark" id="histback">Back</button>
+    <ul id="h2h" aria-label="Matches won between two players"></ul>
+    <button type="button" class="link" id="clear">Delete all matches</button>
+  </aside>
+  <div class="list"><p>No matches yet. A match is saved here when somebody wins it.</p><ul></ul></div>
+</section>
+<section id="players" class="page" hidden>
+  <aside class="wood">
+    <h2></h2>
+    <button type="button" class="big dark" id="playersback">Back</button>
+    <form id="addform"><input type="text" id="newname" aria-label="New player's name" placeholder="New player" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="submit" class="add">Add</button></form>
+    <p role="status"></p>
+    <button type="button" class="link" id="manage">Player profiles</button>
+  </aside>
+  <div class="list"><p>No players yet. Type a name and press Add.</p><ul></ul></div>
+</section>
+<section id="profile" class="page" hidden>
+  <aside class="wood">
+    <h2></h2>
+    <button type="button" class="big dark" id="profileback">Back</button>
+    <div class="bat"><b></b><span></span></div>
+    <div class="acts2"><button type="button" class="link" id="rename">Rename</button><button type="button" class="link" id="remove">Delete</button></div>
+    <form id="renameform" hidden><input type="text" aria-label="New name" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="submit" class="add">Save</button></form>
+    <p role="status" id="profilenote"></p>
+  </aside>
+  <div class="list" id="stats"></div>
+</section>
+<section id="detail" class="page" hidden>
+  <aside class="wood">
+    <h2>Match details</h2>
+    <button type="button" class="big dark" id="detailback">Back</button>
+    <div class="sum"></div>
+  </aside>
+  <div class="list"><p></p><ul class="sets-grid"></ul></div>
+</section>
 
 <script>
 {
@@ -192,18 +381,54 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- Saved data ---------- */
 // setup: the last choices. match: the match now, or null. past: older states, for Undo.
-let data = { setup: { names: ['', ''], first: 0, target: 11, bestOf: 5 }, match: null, past: [] };
+const START = { names: ['', ''], first: 0, target: 11, bestOf: 5, voice: 'off' };
+let data = { setup: START, match: null, past: [] };
 try {
   const old = JSON.parse(localStorage.getItem(KEY));
-  if (old && old.setup) data = old;
+  if (old && old.setup) data = { ...old, setup: { ...START, ...old.setup } }; // Version 1 had no voice setting
 } catch {}
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
 }
 
+// Finished matches, newest first: { id, end, names, sets, log, runs, target, bestOf, play }
+// runs has one text per set, a 0 or 1 for each point: '0010' = red, red, black, red.
+const HKEY = 'pong-score-history-1';
+let history = null;
+try { history = JSON.parse(localStorage.getItem(HKEY)); } catch {}
+const firstRun = !Array.isArray(history);
+if (firstRun) history = [];
+function saveHistory() {
+  try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
+}
+const forget = id => { history = history.filter(x => x.id !== id); saveHistory(); };
+function record(m, end = Date.now()) {
+  const { id, names, sets, log, runs, target, bestOf, play } = m;
+  history = [{ id, end, names, sets, log, runs, target, bestOf, play }, ...history.filter(x => x.id !== id)].slice(0, 1000);
+  saveHistory();
+}
+
+// The list of players: names only. Their wins come from the history.
+const PKEY = 'pong-score-players-1';
+let players = null;
+try { players = JSON.parse(localStorage.getItem(PKEY)); } catch {}
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const isDefault = n => !n || /^Player [12]$/.test(n);
+const findPlayer = n => players.find(p => same(p, n));
+function savePlayers() {
+  players.sort((a, b) => a.localeCompare(b));
+  try { localStorage.setItem(PKEY, JSON.stringify(players)); } catch {}
+}
+if (!Array.isArray(players)) { // the first time: take the names already used
+  players = [];
+  data.setup.names = data.setup.names.map(n => n.trim());
+  for (const n of [...data.setup.names, ...history.flatMap(x => x.names)]) if (!isDefault(n) && !findPlayer(n)) players.push(n);
+  savePlayers();
+}
+
 /* ---------- Rules ---------- */
 const newMatch = s => ({ id: Date.now(), names: s.names.map((n, i) => n.trim() || `Player ${i + 1}`),
-  target: s.target, bestOf: s.bestOf, first: s.first, pts: [0, 0], sets: [0, 0], log: [], swapped: false, won: null });
+  target: s.target, bestOf: s.bestOf, first: s.first, pts: [0, 0], sets: [0, 0], log: [], run: '', runs: [], swapped: false, won: null, ask: false, play: 0, last: Date.now() });
 const need = m => (m.bestOf + 1) / 2;
 const isOver = m => Math.max(...m.sets) >= need(m);
 const isDeuce = m => Math.min(...m.pts) >= m.target - 1;
@@ -218,13 +443,65 @@ function serving(m) {
 function addPoint(m, p) {
   const pts = [...m.pts];
   pts[p]++;
-  if (pts[p] < m.target || pts[p] - pts[1 - p] < 2) return { ...m, pts };
+  // Playing time: a break of more than 3 minutes counts as 3 minutes.
+  const now = Date.now(), play = (m.play || 0) + Math.min(now - (m.last ?? now), 180000);
+  // A set that began in an older version has no record of its first points: run is then null.
+  const run = (m.run ?? (m.run === undefined && pts[0] + pts[1] === 1 ? '' : null));
+  m = { ...m, play, last: now, run: run === null ? null : run + p };
+  if (pts[p] < m.target || pts[p] - pts[1 - p] < 2) {
+    // Last set: change ends when the first player gets to 5 (or 10 in a 21-point set).
+    const half = Math.floor(m.target / 2), lastSet = m.sets[0] === need(m) - 1 && m.sets[1] === need(m) - 1;
+    return { ...m, pts, ask: lastSet && pts[p] === half && pts[1 - p] < half };
+  }
   const sets = [...m.sets];
   sets[p]++;
-  return { ...m, pts, sets, log: [...m.log, pts], won: p };
+  return { ...m, pts, sets, log: [...m.log, pts], runs: [...(m.runs || m.log.map(() => null)), m.run], won: p };
 }
 // The next set: players change ends, and the other player serves first.
-const nextSet = m => ({ ...m, pts: [0, 0], first: 1 - m.first, swapped: !m.swapped, won: null });
+const nextSet = m => ({ ...m, pts: [0, 0], run: '', first: 1 - m.first, swapped: !m.swapped, won: null });
+
+/* ---------- Voice ---------- */
+// The server's score comes first, as an umpire says it.
+const WORDS = {
+  en: { lang: 'en-GB', score: (a, b) => `${a}, ${b}`, all: a => `${a} all`, deuce: 'Deuce', serve: 'Change of serve', set: 'Set point', match: 'Match point', ends: 'Change ends',
+    wonSet: (n, a, b) => `${n} wins the set, ${a}, ${b}`, wonMatch: (n, a, b) => `${n} wins the match, ${a} sets to ${b}`, players: ['Red player', 'Black player'] },
+  zh: { lang: 'zh-CN', score: (a, b) => `${a}比${b}`, all: a => `${a}平`, deuce: '平分', serve: '换发球', set: '局点', match: '赛点', ends: '交换场地',
+    wonSet: (n, a, b) => `${n}赢得这一局，${a}比${b}`, wonMatch: (n, a, b) => `${n}赢得比赛，${a}比${b}` },
+  ms: { lang: 'ms-MY', score: (a, b) => `${a}, ${b}`, all: a => `${a} sama`, deuce: 'Dius', serve: 'Tukar servis', set: 'Mata set', match: 'Mata perlawanan', ends: 'Tukar tempat',
+    wonSet: (n, a, b) => `${n} menang set ini, ${a}, ${b}`, wonMatch: (n, a, b) => `${n} menang perlawanan, ${a} set lawan ${b}`, players: ['Pemain merah', 'Pemain hitam'] }
+};
+const tts = window.speechSynthesis;
+const hasVoice = code => tts.getVoices().find(v => v.lang.replace('_', '-').toLowerCase().startsWith(code));
+// Malay can use an Indonesian voice: the numbers are said the same way, except 8.
+const voiceFor = code => hasVoice(code) || (code === 'ms' ? hasVoice('id') : undefined);
+let line = null; // kept here, or some browsers stop in the middle of a sentence
+function say(text) {
+  const code = data.setup.voice, w = WORDS[code];
+  if (!w || !tts || !text) return;
+  if (tts.speaking || tts.pending) tts.cancel();
+  line = new SpeechSynthesisUtterance(text);
+  line.lang = w.lang;
+  if (code === 'ms' && !hasVoice('ms') && hasVoice('id')) { line.voice = hasVoice('id'); line.lang = 'id-ID'; }
+  tts.speak(line);
+}
+// An English or Malay voice cannot read a Chinese name, so it says the colour.
+const spoken = (w, m, p) => w.players && /[\u3400-\u9fff]/.test(m.names[p]) ? w.players[p] : m.names[p];
+function scoreText(w, m) {
+  const { p } = serving(m), a = m.pts[p], b = m.pts[1 - p];
+  return a !== b ? w.score(a, b) : isDeuce(m) ? w.deuce : w.all(a);
+}
+function pointText(w, before, m) {
+  if (m.won !== null) {
+    const p = m.won, q = 1 - p, n = spoken(w, m, p);
+    return isOver(m) ? w.wonMatch(n, m.sets[p], m.sets[q]) : `${w.wonSet(n, m.pts[p], m.pts[q])}. ${w.ends}`;
+  }
+  const text = [scoreText(w, m)], lead = m.pts[0] > m.pts[1] ? 0 : 1;
+  if (Math.max(...m.pts) >= m.target - 1 && m.pts[0] !== m.pts[1]) text.push(m.sets[lead] + 1 >= need(m) ? w.match : w.set);
+  else if (!isDeuce(m) && serving(before).p !== serving(m).p) text.push(w.serve);
+  if (m.ask) text.push(w.ends);
+  return text.join('. ');
+}
+const words = () => WORDS[data.setup.voice];
 
 /* ---------- Actions ---------- */
 function change(m) {
@@ -234,28 +511,306 @@ function change(m) {
 }
 function undo() {
   if (!data.past.length) return;
+  const old = data.match;
   data.match = data.past.pop();
+  const m = data.match;
+  if (old.id === m.id && old.won !== null && isOver(old)) forget(old.id); // the match is not finished after all
   save(); show();
+  if (words() && m.won === null && old.id === m.id && String(old.pts) !== String(m.pts)) say(scoreText(words(), m));
 }
 let lastTap = 0;
 function tap(p) {
   const now = performance.now();
-  if (data.match.won !== null || now - lastTap < 250) return; // one point for an accidental double tap
+  if (data.match.won !== null || data.match.ask || now - lastTap < 250) return; // one point for an accidental double tap
   lastTap = now;
-  change(addPoint(data.match, p));
+  const before = data.match, m = addPoint(before, p);
+  if (m.won !== null && isOver(m)) record(m);
+  change(m);
+  if (words()) say(pointText(words(), before, m));
   if (!calm.matches) $('.num', sides[p]).animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], 160);
   stayAwake();
 }
 
 /* ---------- Screens ---------- */
 let inSetup = !data.match;
+let page = null; // 'hist', 'players' or 'detail', on top of the setup or the scoreboard
+// Matches won between two players: { names: [a, b], won: [x, y] }. Capital letters do not matter.
+function pairs() {
+  const all = new Map();
+  for (const x of history) {
+    if (x.names.some(isDefault)) continue;
+    const low = x.names.map(n => n.toLowerCase());
+    if (low[0] === low[1]) continue;
+    const key = JSON.stringify([...low].sort());
+    if (!all.has(key)) all.set(key, { key, low, names: x.names, won: [0, 0] });
+    const pair = all.get(key);
+    pair.won[pair.low.indexOf(low[x.sets[0] > x.sets[1] ? 0 : 1])]++;
+  }
+  return [...all.values()];
+}
+const pairText = p => `${p.names[0]} ${p.won[0]}, ${p.names[1]} ${p.won[1]}`;
+function make(tag, cls, ...kids) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  el.append(...kids);
+  return el;
+}
+// The first tap asks, the second tap deletes.
+function askTwice(btn, text, action) {
+  let timer = 0;
+  btn.textContent = text;
+  btn.onclick = () => {
+    clearTimeout(timer);
+    if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = text; return action(); }
+    btn.dataset.sure = 1;
+    btn.textContent = 'Tap again to delete';
+    timer = setTimeout(() => { delete btn.dataset.sure; btn.textContent = text; }, 4000);
+  };
+}
+const dateText = x => new Date(x.end).toLocaleString('en-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+function showHistory() {
+  $('#h2h').replaceChildren(...pairs().map(p => make('li', '', pairText(p))));
+  $('#hist .list p').hidden = history.length > 0;
+  $('#clear').hidden = !history.length;
+  $('#hist .list ul').replaceChildren(...history.map(x => {
+    const red = x.sets[0] > x.sets[1];
+    const half = (p, win) => make('span', p ? 'black' : 'red', make('em', '', x.names[p]), ...(win ? [make('i', 'ball')] : []), make('b', '', String(x.sets[p])));
+    const del = make('button', 'link');
+    del.type = 'button';
+    askTwice(del, 'Delete', () => { forget(x.id); showHistory(); });
+    const more = make('button', 'link', 'Details');
+    more.type = 'button';
+    more.onclick = () => openDetail(x.id, 'hist');
+    const strip = make('div', 'strip', half(0, red), half(1, !red));
+    strip.onclick = more.onclick;
+    const li = make('li', '', strip,
+      make('div', 'meta', ...x.log.map(s => make('span', '', `${s[0]}–${s[1]}`))),
+      make('div', 'meta', make('span', '', dateText(x)), ...(x.play ? [make('span', '', minutes(x))] : []), make('span', 'acts', more, del)));
+    return li;
+  }));
+}
+const minutes = x => `${Math.max(1, Math.round(x.play / 60000))} min`;
+function open(name) { page = name; show(); $(`#${name} .list`).scrollTop = 0; }
+const openHistory = () => open('hist');
+
+/* Players. pick is the side that is choosing (0 red, 1 black), or null when the list is only being edited. */
+let pick = null, manageFrom = null;
+function openPlayers(side) {
+  pick = side; manageFrom = null;
+  $('#newname').value = ''; note('');
+  open('players');
+}
+const note = t => { $('#players [role=status]').textContent = t; };
+function choose(name) {
+  const names = [...data.setup.names];
+  if (name && same(names[1 - pick], name)) names[1 - pick] = names[pick]; // already on the other side: change places
+  names[pick] = name;
+  data.setup = { ...data.setup, names };
+  page = null;
+  save(); show();
+  $('#n' + pick).focus({ preventScroll: true });
+}
+const matchesOf = name => history.filter(x => x.names.filter(n => same(n, name)).length === 1);
+function tally(name) {
+  const mine = matchesOf(name);
+  const won = mine.filter(x => same(x.names[x.sets[0] > x.sets[1] ? 0 : 1], name)).length;
+  return mine.length ? `Won ${won}, lost ${mine.length - won}` : 'No matches yet';
+}
+function rename(old, name) {
+  const swap = list => list.map(n => same(n, old) ? name : n);
+  players = swap(players);
+  history.forEach(x => { x.names = swap(x.names); });
+  data.setup = { ...data.setup, names: swap(data.setup.names) };
+  for (const m of [data.match, ...data.past]) if (m) m.names = swap(m.names);
+  savePlayers(); saveHistory(); save();
+}
+function showPlayers() {
+  const choosing = pick !== null;
+  $('#players h2').textContent = choosing ? `Choose the ${pick ? 'black' : 'red'} player` : 'Players';
+  $('#manage').hidden = !choosing || !players.length;
+  $('#players .list p').hidden = players.length > 0;
+  const ul = $('#players .list ul');
+  ul.className = choosing ? 'options' : '';
+  if (choosing) {
+    const { names } = data.setup;
+    const option = (name, label, info) => {
+      const now = same(names[pick], name);
+      const btn = make('button', `option ${pick ? 'black' : 'red'}`, ...(now ? [make('i', 'ball')] : []), make('b', '', label), make('span', '', info));
+      btn.type = 'button';
+      if (now) btn.setAttribute('aria-current', 'true');
+      btn.onclick = () => choose(name);
+      return make('li', '', btn);
+    };
+    ul.replaceChildren(...players.map(n => option(n, n, same(names[1 - pick], n) ? `On the ${pick ? 'red' : 'black'} side` : tally(n))),
+      option('', 'No name', `Player ${pick + 1}`));
+    return;
+  }
+  ul.replaceChildren(...players.map(n => {
+    const btn = make('button', '', make('b', '', n), make('span', '', tally(n)));
+    btn.type = 'button';
+    btn.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>');
+    btn.onclick = () => openProfile(n);
+    return make('li', 'man', btn);
+  }));
+}
+
+/* Player profile */
+let who = '';
+function openProfile(name) {
+  who = name;
+  $('#renameform').hidden = true;
+  $('.acts2').hidden = false;
+  $('#profilenote').textContent = '';
+  open('profile');
+}
+// All the numbers of one player, from the match history (newest match first).
+function statsOf(name) {
+  const t = { played: 0, won: 0, sets: [0, 0], points: [0, 0], now: 0, nowWon: true, best: 0, rivals: [] };
+  let run = 0, counting = true;
+  for (const x of matchesOf(name)) {
+    const me = same(x.names[0], name) ? 0 : 1, you = 1 - me, win = x.sets[me] > x.sets[you];
+    t.played++;
+    if (win) t.won++;
+    t.sets[0] += x.sets[me]; t.sets[1] += x.sets[you];
+    for (const s of x.log) { t.points[0] += s[me]; t.points[1] += s[you]; }
+    if (t.played === 1) t.nowWon = win;
+    if (win !== t.nowWon) counting = false;
+    if (counting) t.now++;
+    run = win ? run + 1 : 0;
+    t.best = Math.max(t.best, run);
+    const label = isDefault(x.names[you]) ? 'No name' : x.names[you];
+    let v = t.rivals.find(v => same(v.name, label));
+    if (!v) t.rivals.push(v = { name: label, sets: [0, 0], won: [0, 0] });
+    v.sets[0] += x.sets[me]; v.sets[1] += x.sets[you];
+    v.won[win ? 0 : 1]++;
+  }
+  t.rivals.sort((a, b) => b.won[0] + b.won[1] - a.won[0] - a.won[1]);
+  // 100% and 0% only when it is really all or nothing.
+  const rate = Math.round(t.won / t.played * 100);
+  t.rate = !t.played ? null : t.won === t.played ? 100 : !t.won ? 0 : Math.min(99, Math.max(1, rate));
+  return t;
+}
+function showProfile() {
+  const t = statsOf(who), some = t.played > 0;
+  $('#profile h2').textContent = who;
+  $('.bat').style.setProperty('--won', `${t.rate ?? 0}%`);
+  $('.bat b').textContent = some ? `${t.rate}%` : '0';
+  $('.bat span').textContent = some ? 'Win rate' : 'Matches';
+  askTwice($('#remove'), 'Delete', () => {
+    players = players.filter(p => p !== who);
+    savePlayers();
+    page = 'players'; show();
+    note(`${who} is deleted from the list. Old matches stay in the history.`);
+  });
+  if (!some) return $('#stats').replaceChildren(make('p', '', `No matches yet. When ${who} finishes a match, the numbers show here.`));
+  const tile = (value, label) => {
+    const text = String(value);
+    return make('div', '', make('b', text.length > 9 ? 'long longer' : text.length > 6 ? 'long' : '', text), label);
+  };
+  const row = (tag, ...cells) => make('tr', '', ...cells.map((c, i) => {
+    const el = make(i && tag === 'td' ? 'td' : 'th', '', c);
+    if (el.tagName === 'TH') el.scope = tag === 'th' ? 'col' : 'row';
+    return el;
+  }));
+  const kind = t.nowWon ? ['win', 'wins'] : ['loss', 'losses'];
+  $('#stats').replaceChildren(
+    make('div', 'tiles', tile(t.played, 'Matches played'), tile(t.won, 'Matches won'), tile(t.sets.join('–'), 'Sets won and lost'), tile(t.points.join('–'), 'Points won and lost')),
+    make('div', 'panel streak',
+      make('div', '', 'Now', make('b', '', t.now === 1 ? `1 ${kind[0]}` : `${t.now} ${kind[1]} in a row`)),
+      make('div', '', 'Best winning streak', make('b', '', String(t.best)))),
+    make('div', 'panel', make('h3', '', 'Against each player'),
+      make('table', '', make('thead', '', row('th', 'Player', 'Sets', 'Matches')), make('tbody', '', ...t.rivals.map(v => row('td', v.name, v.sets.join('–'), v.won.join('–')))))));
+}
+
+/* Match details */
+let detailId = null, detailFrom = null;
+function openDetail(id, from) { detailId = id; detailFrom = from; open('detail'); }
+const NS = 'http://www.w3.org/2000/svg';
+const STEP = 12; // height of a one-point lead: the same in every set, so sets can be compared
+function setCard(x, i) {
+  const [a, b] = x.log[i], run = x.runs?.[i], n = a + b;
+  const key = (p, text) => make('span', p ? 'key two' : 'key', make('em', '', text));
+  const score = make('b', '', `${a}–${b}`);
+  const top = make('div', 'card-top', make('span', '', `Set ${i + 1}`), score);
+  const foot = make('div', 'card-foot', key(0, `${x.names[0]} ${a}`), key(1, `${x.names[1]} ${b}`));
+  if (!run || run.length !== n) return make('li', '', top, foot, make('p', '', 'The points of this set were not recorded.'));
+  // The score after every point, starting at 0–0.
+  const at = [[0, 0]];
+  let best = 0, who = 0, streak = 0;
+  [...run].forEach((c, k) => {
+    const p = +c, s = [...at[k]];
+    s[p]++;
+    at.push(s);
+    streak = k && run[k - 1] === c ? streak + 1 : 1;
+    if (streak > best) { best = streak; who = p; }
+  });
+  const lead = at.map(s => s[0] - s[1]);
+  const up = Math.max(1, ...lead) * STEP + 4, h = up + Math.max(1, ...lead.map(v => -v)) * STEP + 4, y = v => up - v * STEP;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${n} ${h}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.height = h + 'px';
+  const line = { r: '', k: '' }, area = { r: '', k: '' };
+  for (let k = 0; k < n; k++) { // a lead changes by 1 each time, so a piece never crosses the middle
+    const c = lead[k] + lead[k + 1] > 0 ? 'r' : 'k';
+    line[c] += `M${k} ${y(lead[k])}L${k + 1} ${y(lead[k + 1])}`;
+    area[c] += `M${k} ${up}L${k} ${y(lead[k])}L${k + 1} ${y(lead[k + 1])}L${k + 1} ${up}Z`;
+  }
+  const path = (cls, d) => { const el = document.createElementNS(NS, 'path'); el.setAttribute('class', cls); el.setAttribute('d', d || 'M0 0'); if (d) svg.append(el); };
+  path('area r', area.r); path('area k', area.k); path('zero', `M0 ${up}H${n}`); path('r', line.r); path('k', line.k);
+  const strip = make('div', 'strip2', ...[...run].map(c => make('i', c === '1' ? 'k' : '')));
+  const cursor = make('div', 'cursor');
+  const plot = make('div', 'plot', svg, strip, cursor);
+  plot.tabIndex = 0;
+  const attrs = { role: 'slider', 'aria-label': `Set ${i + 1}, score after each point`, 'aria-valuemin': 0, 'aria-valuemax': n };
+  for (const [k, v] of Object.entries(attrs)) plot.setAttribute(k, v);
+  const info = make('span', '', '');
+  let now = n;
+  function go(k) {
+    now = Math.max(0, Math.min(n, k));
+    const s = at[now], end = now === n;
+    cursor.style.left = `${now / n * 100}%`;
+    cursor.style.setProperty('--y', `${y(lead[now])}px`);
+    cursor.hidden = end;
+    score.textContent = `${s[0]}–${s[1]}`;
+    info.textContent = end ? `Best run: ${x.names[who]}, ${best}` : now ? `Point ${now} of ${n}: ${x.names[+run[now - 1]]}` : 'Start of the set';
+    plot.setAttribute('aria-valuenow', now);
+    plot.setAttribute('aria-valuetext', `${x.names[0]} ${s[0]}, ${x.names[1]} ${s[1]}`);
+  }
+  const move = e => { const box = plot.getBoundingClientRect(); go(Math.round((e.clientX - box.left) / box.width * n)); };
+  plot.addEventListener('pointerdown', e => { plot.setPointerCapture(e.pointerId); move(e); });
+  plot.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) move(e); });
+  plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') go(n); });
+  plot.addEventListener('keydown', e => {
+    const to = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, Home: 0, End: n }[e.key];
+    if (to !== undefined) { e.preventDefault(); go(to); }
+  });
+  go(n);
+  return make('li', '', top, plot, make('div', 'card-foot', info), foot);
+}
+function showDetail() {
+  const x = history.find(h => h.id === detailId);
+  if (!x) { page = 'hist'; return show(); }
+  const red = x.sets[0] > x.sets[1], row = (p, win) => make('span', p ? 'black' : 'red', make('em', '', x.names[p]), ...(win ? [make('i', 'ball')] : []), make('b', '', String(x.sets[p])));
+  const total = x.log.reduce((t, s) => t + s[0] + s[1], 0);
+  $('#detail .sum').replaceChildren(make('div', 'strip', row(0, red), row(1, !red)),
+    make('div', 'meta', make('span', '', dateText(x)), ...(x.play ? [make('span', '', minutes(x))] : []), make('span', '', `${total} points`), make('span', '', `${x.target}-point sets, best of ${x.bestOf}`)));
+  const known = x.runs?.some(Boolean);
+  $('#detail .list>p').textContent = known ? 'Slide on a chart to see the score after each point. Up: red leads. Down: black leads.' : '';
+  $('#detail .list>p').hidden = !known;
+  $('#detail .list ul').replaceChildren(...x.log.map((_, i) => setCard(x, i)));
+}
 function show() {
   const m = data.match;
-  setup.hidden = !inSetup;
-  game.hidden = inSetup || !m;
-  done.hidden = inSetup || !m || m.won === null;
+  for (const id of ['hist', 'players', 'profile', 'detail']) $('#' + id).hidden = page !== id;
+  setup.hidden = !!page || !inSetup;
+  game.hidden = !!page || inSetup || !m;
+  const stop = m && (m.won !== null || m.ask);
+  done.hidden = !!page || inSetup || !stop;
+  if (page) return { hist: showHistory, players: showPlayers, profile: showProfile, detail: showDetail }[page]();
   if (inSetup) return showSetup();
-  game.inert = m.won !== null;
+  game.inert = !!stop;
   game.classList.toggle('swap', m.swapped);
   const s = serving(m), deuce = isDeuce(m);
   sides.forEach((el, p) => {
@@ -273,10 +828,14 @@ function show() {
   });
   $('#undo').disabled = !data.past.length;
   $('#say').textContent = `${m.names[0]} ${m.pts[0]}, ${m.names[1]} ${m.pts[1]}. ${m.names[s.p]} to serve.`;
-  if (m.won !== null) {
-    const over = isOver(m);
-    $('h2', done).textContent = `${m.names[m.won]} wins the ${over ? 'match' : 'set'}`;
-    $('ol', done).replaceChildren(...m.log.map(x => {
+  if (stop) {
+    const over = isOver(m), pair = over && pairs().find(p => p.key === JSON.stringify(m.names.map(n => n.toLowerCase()).sort()));
+    $('h2', done).textContent = m.ask ? 'Change ends' : `${m.names[m.won]} wins the ${over ? 'match' : 'set'}`;
+    $('#wins').textContent = m.ask ? 'Last set, halfway' : pair ? `Matches won: ${pairText(pair)}` : '';
+    $('#wins').hidden = !$('#wins').textContent;
+    $('#stay').hidden = !m.ask;
+    $('#hist2').hidden = !over;
+    $('ol', done).replaceChildren(...(m.ask ? [m.pts] : m.log).map(x => {
       const li = document.createElement('li');
       li.textContent = `${x[0]}–${x[1]}`; // red player first
       return li;
@@ -286,11 +845,26 @@ function show() {
 }
 function showSetup() {
   const s = data.setup;
-  s.names.forEach((n, i) => { const el = $('#n' + i); if (el.value !== n) el.value = n; });
-  for (const k of ['first', 'target', 'bestOf']) $(`[name=${k}][value="${s[k]}"]`).checked = true;
+  s.names.forEach((n, i) => {
+    const el = $('#n' + i), text = n || `Player ${i + 1}`;
+    $('span', el).textContent = text;
+    el.classList.toggle('empty', !n);
+    el.setAttribute('aria-label', `${i ? 'Black' : 'Red'} player: ${text}. Choose a player`);
+  });
+  for (const k of ['first', 'target', 'bestOf', 'voice']) $(`[name=${k}][value="${s[k]}"]`).checked = true;
   $('#back').hidden = !data.match || data.match.won !== null;
+  $('#switch').hidden = $('#back').hidden || !!data.match.ask;
   $('#start').textContent = $('#back').hidden ? 'Start match' : 'Start a new match';
+  showVoice();
 }
+function showVoice() {
+  const { voice } = data.setup;
+  $('#test').hidden = voice === 'off';
+  // An empty list means that the phone has not told us yet, so say nothing.
+  $('#novoice').hidden = voice === 'off' || !!tts && (!tts.getVoices().length || !!voiceFor(voice));
+}
+tts?.addEventListener?.('voiceschanged', () => { if (inSetup) showVoice(); });
+const testVoice = () => say(words() && `${words().score(9, 7)}. ${words().serve}`);
 function openSetup() { inSetup = true; show(); }
 
 /* ---------- Keep the screen on ---------- */
@@ -310,14 +884,62 @@ $('#undo').addEventListener('click', undo);
 $('#undo2').addEventListener('click', undo);
 $('#swap').addEventListener('click', () => change({ ...data.match, swapped: !data.match.swapped }));
 $('#menu').addEventListener('click', openSetup);
-$('#next').addEventListener('click', () => isOver(data.match) ? openSetup() : change(nextSet(data.match)));
-setup.addEventListener('input', () => {
-  const f = new FormData(setup);
-  data.setup = { names: [$('#n0').value, $('#n1').value], first: +f.get('first'), target: +f.get('target'), bestOf: +f.get('bestOf') };
-  save();
+$('#next').addEventListener('click', () => {
+  const m = data.match;
+  if (m.ask) change({ ...m, ask: false, swapped: !m.swapped });
+  else if (isOver(m)) openSetup();
+  else change(nextSet(m));
 });
-setup.addEventListener('keydown', e => { // "Done" on the keyboard closes the keyboard, it does not start the match
-  if (e.key === 'Enter' && e.target.type === 'text') { e.preventDefault(); e.target.blur(); }
+$('#stay').addEventListener('click', () => change({ ...data.match, ask: false }));
+$('#hist1').addEventListener('click', openHistory);
+$('#hist2').addEventListener('click', () => history.some(x => x.id === data.match.id) ? openDetail(data.match.id, null) : openHistory());
+$('#histback').addEventListener('click', () => { page = null; show(); });
+$('#detailback').addEventListener('click', () => { page = detailFrom; show(); });
+$('#players1').addEventListener('click', () => openPlayers(null));
+[0, 1].forEach(i => $('#n' + i).addEventListener('click', () => openPlayers(i)));
+$('#playersback').addEventListener('click', () => {
+  if (manageFrom !== null) return openPlayers(manageFrom); // back to choosing
+  page = null; show();
+});
+$('#profileback').addEventListener('click', () => { page = 'players'; note(''); show(); });
+$('#rename').addEventListener('click', () => {
+  const form = $('#renameform'), input = $('input', form);
+  form.hidden = false;
+  $('.acts2').hidden = true;
+  input.value = who; input.focus(); input.select();
+});
+$('#renameform').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#renameform input').value.trim(), taken = name && findPlayer(name), tell = t => { $('#profilenote').textContent = t; };
+  if (!name) return tell('Type a name first.');
+  if (isDefault(name)) return tell('Please use a different name.');
+  if (taken && taken !== who) return tell(`${taken} is already in the list.`);
+  rename(who, name);
+  who = name;
+  $('#renameform').hidden = true;
+  $('.acts2').hidden = false;
+  tell(''); show();
+});
+$('#manage').addEventListener('click', () => { const from = pick; openPlayers(null); manageFrom = from; });
+$('#addform').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('#newname'), name = input.value.trim();
+  if (!name) return note('Type a name first.');
+  if (isDefault(name)) return note('Please use a different name.');
+  const old = findPlayer(name);
+  if (!old) { players.push(name); savePlayers(); }
+  if (pick !== null) { input.blur(); return choose(old || name); }
+  note(old ? `${old} is already in the list.` : `${name} is added.`);
+  input.value = '';
+  showPlayers();
+});
+askTwice($('#clear'), 'Delete all matches', () => { history = []; saveHistory(); showHistory(); });
+$('#test').addEventListener('click', testVoice);
+setup.addEventListener('input', e => {
+  const f = new FormData(setup);
+  data.setup = { names: data.setup.names, first: +f.get('first'), target: +f.get('target'), bestOf: +f.get('bestOf'), voice: f.get('voice') };
+  save();
+  if (e.target.name === 'voice') { tts?.cancel(); showVoice(); testVoice(); }
 });
 setup.addEventListener('submit', e => {
   e.preventDefault();
@@ -326,14 +948,23 @@ setup.addEventListener('submit', e => {
   change(newMatch(data.setup));
   stayAwake();
 });
-$('#back').addEventListener('click', () => {
+function backToMatch() {
   // New names count at once, in this match and in its Undo steps. Points and sets wait for the next match.
   const { id } = data.match, { names } = newMatch(data.setup);
   data.match.names = names;
   data.past.forEach(m => { if (m.id === id) m.names = names; });
   inSetup = false;
   save(); show(); stayAwake();
+}
+$('#back').addEventListener('click', backToMatch);
+$('#switch').addEventListener('click', () => {
+  backToMatch();
+  change({ ...data.match, first: 1 - data.match.first });
 });
+if (firstRun) { // Version 1 did not keep a history: save its last match if it was finished
+  if (data.match && isOver(data.match)) record(data.match, data.match.id);
+  else saveHistory();
+}
 show();
 stayAwake();
 }
